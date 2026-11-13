@@ -1,4 +1,4 @@
-# RailEase — Smart Rail Reservation Platform
+# RailEase — Online Train Reservation System
 
 A modern Java web application for booking, managing, and canceling train reservations. The project uses a browser-based interface so users can sign in, search reservations, create bookings, and cancel tickets from a clean dashboard.
 
