@@ -1,151 +1,155 @@
 # RailEase — Online Train Reservation System
 
-A modern Java web application for booking, managing, and canceling train reservations. The project uses a browser-based interface so users can sign in, search reservations, create bookings, and cancel tickets from a clean dashboard.
+RailEase is a learning/demo web application for managing train reservations. A signed-in user can create a booking, browse or search the reservation list, and cancel a reservation. The application is built with Java 17, Spring Boot, Thymeleaf, Spring Data JPA, and an in-memory H2 database.
 
-[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.x-6DB33F.svg)](https://spring.io/projects/spring-boot)
-[![Thymeleaf](https://img.shields.io/badge/Thymeleaf-Template-005F9E.svg)](https://www.thymeleaf.org/)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3.svg)](https://getbootstrap.com/)
-[![H2](https://img.shields.io/badge/H2-Database-00A6A6.svg)](https://www.h2database.com/)
-[![Maven](https://img.shields.io/badge/Maven-3.x-C71A36.svg)](https://maven.apache.org/)
+> **Project status:** This is a local demonstration, not a production booking platform. It does not connect to a railway inventory or payment provider. Authentication uses seeded demo accounts and is not production-grade; see [Security and limitations](#security-and-limitations).
 
-## Overview
+## What the application does
 
-RailEase provides a simple and clear reservation workflow:
+- Presents a browser-based login page and reservation dashboard.
+- Seeds two demo users and six sample trains on startup.
+- Lets an authenticated user create a reservation with a generated PNR.
+- Lists reservations and searches by PNR, passenger, source, destination, or train number.
+- Lets an authenticated user cancel a reservation.
+- Stores data in an embedded, in-memory H2 database. Data is reset when the application stops.
 
-- Login to the reservation dashboard
-- Search and manage bookings
-- Book a journey with generated PNR
-- View all saved reservations in a searchable table
-- Cancel an existing reservation
-- Store data locally in an embedded database for easy setup
+The UI is server-rendered with Thymeleaf templates and Bootstrap loaded from a CDN. There is no separate frontend build or REST API.
 
-## Frontend and interface technology
-
-This project uses a web frontend instead of Swing:
-
-- Java + Spring Boot for the backend
-- Thymeleaf templates for rendering pages
-- HTML + CSS + Bootstrap for the interface design
-- Dynamic tables and form handling for booking and search operations
-
-So the user interface is browser-based and modern, not a desktop Swing application.
-
-## Architecture
+## Architecture and components
 
 ```mermaid
 flowchart LR
-    A[User Browser] --> B[Spring Boot Controller]
-    B --> C[Reservation Service]
-    C --> D[JPA Repository]
-    D --> E[H2 Database]
-    B --> F[Thymeleaf Views]
-    F --> G[Bootstrap UI]
+    Browser[Browser] --> Controller[ReservationController]
+    Controller --> Service[ReservationService]
+    Service --> Repositories[Spring Data JPA repositories]
+    Repositories --> Entities[User, Train, Reservation entities]
+    Repositories --> H2[(H2 in-memory database)]
+    Controller --> Views[Thymeleaf templates]
 ```
 
-## Features
+| Component | Location | Responsibility |
+| --- | --- | --- |
+| Application entry point | `RailwayReservationWebApplication.java` | Starts the Spring Boot web application. |
+| MVC controller | `controller/ReservationController.java` | Handles login, dashboard, booking, cancellation, and logout requests. |
+| Service | `service/ReservationService.java` | Authenticates demo users, validates booking input, creates PNRs, searches, and cancels bookings. |
+| Domain entities | `model/` | JPA models for users, trains, and reservations. |
+| Repositories | `repository/` | Spring Data JPA persistence and reservation search. |
+| Startup seed data | `config/DataSeeder.java` | Adds demo accounts and sample trains when missing. |
+| Web views | `src/main/resources/templates/` | Thymeleaf login and dashboard pages. |
+| Application configuration | `src/main/resources/application.properties` | Port, H2 datasource, JPA, and Thymeleaf settings. |
+| Automated tests | `src/test/java/` | Unit tests for reservation service behavior. |
 
-- Secure login with username/password validation
-- Auto-fill train name based on train number
-- Booking validation for required fields and dates
-- PNR generation for each reservation
-- Searchable reservation overview table
-- Reservation cancellation workflow
-- Embedded H2 database for quick local setup
-- Easy deployment with Maven and Spring Boot
+`RailwayReservationApp.java` is an older standalone Swing prototype. It is not the web application's entry point and is not covered by the web application's tests; use `RailwayReservationWebApplication` to run RailEase.
 
-## Tech stack
+## Requirements
 
-- Java 17
-- Spring Boot 3.3.x
-- Spring Web MVC
-- Thymeleaf
-- Bootstrap 5
-- Spring Data JPA
-- H2 Database
-- Maven
+- JDK 17 or newer
+- Apache Maven 3.8 or newer
+- Git (to clone the repository)
 
-## Project structure
+Confirm your local tools:
 
-```text
-Online-Train-Reservation-System/
-├── pom.xml
-├── README.md
-├── .gitignore
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/
-│       │       └── railway/
-│       │           ├── config/
-│       │           ├── controller/
-│       │           ├── model/
-│       │           ├── repository/
-│       │           ├── service/
-│       │           └── RailwayReservationWebApplication.java
-│       └── resources/
-│           ├── application.properties
-│           └── templates/
-│               ├── login.html
-│               └── dashboard.html
-└── target/                     # build output
+```bash
+java -version
+mvn -version
 ```
 
-## Demo credentials
+## Run locally
+
+```bash
+git clone https://github.com/mohddilshadkhan2003/Online-Train-Reservation-System.git
+cd Online-Train-Reservation-System
+mvn spring-boot:run
+```
+
+Open [http://localhost:8080](http://localhost:8080) in a browser. Both `/` and `/login` display the login page.
+
+### Demo accounts
 
 | Username | Password |
 | --- | --- |
 | `admin` | `admin123` |
 | `traveler` | `welcome123` |
 
-## Quick start
+These are public demo credentials created by `DataSeeder`; do not reuse them outside a local demo.
 
-### Prerequisites
+## Build and test
 
-- Java 17 or newer
-- Maven 3.x
-- Git
-
-### Run the project
+Run the automated tests and package the application:
 
 ```bash
-cd Online-Train-Reservation-System
-mvn clean install
-mvn spring-boot:run
+mvn verify
 ```
 
-Then open:
+Run only the tests:
+
+```bash
+mvn test
+```
+
+Start the packaged application:
+
+```bash
+java -jar target/railway-reservation-1.0.0.jar
+```
+
+The repository includes a GitHub Actions workflow that runs `mvn verify` on pushes and pull requests using Java 17.
+
+## Main web routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/` or `/login` | Show the login page. |
+| `POST` | `/login` | Authenticate a seeded demo user. |
+| `GET` | `/dashboard` | Show reservations; accepts an optional `keyword` query parameter. |
+| `POST` | `/dashboard/book` | Create a reservation. |
+| `POST` | `/dashboard/cancel/{pnr}` | Cancel a reservation by PNR. |
+| `GET` | `/logout` | Invalidate the current session. |
+| `GET` | `/h2-console` | Open the local H2 database console. |
+
+The H2 console uses the in-memory datasource configured in `application.properties` (`jdbc:h2:mem:railease`, username `sa`, blank password). It is intended only for local development.
+
+## Repository layout
 
 ```text
-http://localhost:8080/login
+.
+├── pom.xml
+├── README.md
+├── .github/
+│   └── workflows/
+│       └── maven.yml
+└── src/
+    ├── main/
+    │   ├── java/com/railway/
+    │   │   ├── config/
+    │   │   ├── controller/
+    │   │   ├── model/
+    │   │   ├── repository/
+    │   │   ├── service/
+    │   │   └── RailwayReservationWebApplication.java
+    │   └── resources/
+    │       ├── application.properties
+    │       └── templates/
+    └── test/
+        └── java/com/railway/service/
 ```
 
-## How it works
+## Security and limitations
 
-1. The app starts with Spring Boot.
-2. A browser loads the login page.
-3. After successful login, the dashboard opens.
-4. Users can create new bookings and view reservation records.
-5. Data is stored in an embedded H2 database.
-6. Search and cancellation operations are handled in the backend service layer.
+- This demo does not use Spring Security. Login state is maintained in an HTTP session, and all signed-in users can view and cancel reservations.
+- Demo passwords are stored as plain text in the startup seed code. Do not deploy this application or expose it to an untrusted network as-is.
+- The database is in memory, so all bookings are lost on restart. The H2 console is enabled for local development.
+- There is no seat inventory, availability check, payment processing, registration flow, or role-based authorization.
+- Train-name suggestions in the page are a small sample list, not a live schedule.
+- Bootstrap is fetched from a CDN, so the page's styling requires network access.
 
-## Database behavior
+## Contributing
 
-The application uses an H2 in-memory database for local development and testing. This keeps the project light and easy to run without installing a separate database server.
-
-## Future enhancements
-
-- User registration page
-- Admin panel for train management
-- PDF/CSV export for bookings
-- Role-based authorization
-- Payment and ticket status module
-- Production database migration to PostgreSQL/MySQL
+1. Create a focused branch for your change.
+2. Add or update tests for behavior changes.
+3. Run `mvn verify` before opening a pull request.
+4. Describe the behavior changed and any remaining limitations.
 
 ## License
 
-This project is intended for learning and demonstration purposes.
-
----
-
-Built with Java, Spring Boot, Thymeleaf, and Bootstrap for a modern rail booking experience.
+No license file is currently provided. Contact the repository owner before redistributing or reusing this project.
